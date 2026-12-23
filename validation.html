@@ -7,5 +7,31 @@
 <p>Let the researcher save the draft. Flag the missing date in the review queue. At export, explain exactly what will happen and offer a way to inspect the affected records.</p>
 <blockquote>Three records have no publication date and won’t appear in this timeline. Review those records before exporting.</blockquote>
 <p>If the report must include every record, block the export until the dates are resolved. If a partial view is acceptable, label it clearly and carry the count into the exported file.</p>
+<h2>Separate the timeline from the review queue</h2><p>This example uses five fictional records. Dates arrive as ISO calendar dates, blank strings or missing fields. The same review queue also catches impossible dates such as 2025-02-30.</p>
+<figure><div class="flow"><div>5 saved records</div><svg viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V20H98V39M200 20H302V39M93 33L98 39L103 33M297 33L302 39L307 33" fill="none" stroke="#83dcd5" stroke-width="1.5"/></svg><div>2 dated records<em>Include in timeline</em></div><div>3 missing dates<em>Send to review</em></div></div><figcaption>All five drafts stay saved. The timeline contains only dated records, and the three exceptions remain visible to the reviewer.</figcaption></figure>
+<details open><summary>Python 3.8+ · Worked example</summary><pre tabindex="0"><code>from datetime import date
+
+records = {
+    <i>"A"</i>: <i>"2025-05-10"</i>,
+    <i>"B"</i>: None,
+    <i>"C"</i>: <i>""</i>,
+    <i>"D"</i>: <i>"2025-03-04"</i>,
+    <i>"E"</i>: None,
+}
+
+timeline = []
+review = []
+for key, raw in records.items():
+    try:
+        day = date.fromisoformat(raw)
+    except (TypeError, ValueError):
+        review.append(key)
+    else:
+        timeline.append((day, key))
+
+ordered = sorted(timeline)
+print([key for day, key in ordered])
+print(review)</code></pre><div class="result">Output</div><pre><code>['D', 'A']
+['B', 'C', 'E']</code></pre></details><p>D comes before A because the timeline sorts by publication date. For a report that requires complete coverage, any record in the review queue should pause export.</p>
 <h2>Measure the cost on both sides</h2>
 <p>Track how many incomplete reports reach users alongside how long records wait for correction. A cleaner export can look like a win while a growing queue quietly pushes work into spreadsheets. Both signals belong in the same product review.</p></article></main><footer><b>Zoltan Kubat</b><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">Connect on LinkedIn ↗</a></footer></body></html>
