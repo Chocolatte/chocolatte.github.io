@@ -4,6 +4,22 @@
 <h2>Follow the viewer past the click</h2>
 <p>Start by mapping the short journey from query to playback. Separate searches that lead to a stream from those that end with a rewritten query, a return to the results or an exit. A high click rate can hide a lot of wrong turns.</p>
 <p>Then look at a small set of sessions where people clicked a result and came straight back. Was the result a replay? Did the viewer hit a subscription restriction? Did playback fail? Each explanation points to a different team and a different fix.</p>
+<h2>Count the searches that reach playback</h2><p>Here’s a small example using simulated sessions. Each row represents one search. The two values tell us whether the viewer clicked a result and whether the live stream started.</p>
+<figure><div class="flow"><div>8 searches for a live match</div><svg viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V20H98V39M200 20H302V39M93 33L98 39L103 33M297 33L302 39L307 33" fill="none" stroke="#83dcd5" stroke-width="1.5"/></svg><div>5 started live TV<em>5 of 8 · 62.5%</em></div><div>3 without playback<em>2 clicked · 1 exited</em></div></div><figcaption>Seven viewers clicked a result. Only five reached the live match. Both rates use all eight searches as the denominator.</figcaption></figure>
+<details open><summary>Python 3.8+ · Worked example</summary><pre tabindex="0"><code><span># (clicked, started live playback)</span>
+sessions = (
+    [(True, True)] * 5
+    + [(True, False)] * 2
+    + [(False, False)]
+)
+
+total = len(sessions)
+clicks = sum(c for c, p in sessions)
+starts = sum(p for c, p in sessions)
+
+print(f<i>"Clicked: {clicks/total:.1%}"</i>)
+print(f<i>"Played: {starts/total:.1%}"</i>)</code></pre><div class="result">Output</div><pre><code>Clicked: 87.5%
+Played: 62.5%</code></pre></details><p>The 25 percentage point gap tells us where to investigate. These counts alone can’t distinguish a misleading title from a playback error.</p>
 <h2>Test one decision</h2>
 <p>For the match example, try a visible “Live now” label before changing the ranking model. Compare time to live playback for team-name searches while a match is on. Track successful replay starts too, so that helping live viewers doesn’t make life harder for people looking for highlights.</p>
 <p>That small test answers a useful product question. Was the problem where the match appeared, or could viewers simply not tell which result to choose?</p></article></main><footer><b>Zoltan Kubat</b><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">Connect on LinkedIn ↗</a></footer></body></html>
