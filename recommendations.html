@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How AI-powered recommendations work on streaming platforms | Zoltan Kubat</title><meta name="description" content="Build a streaming recommender with six viewing histories and three Python examples. See how collaborative filtering, scoring and diversity shape a row."><link rel="stylesheet" href="style.css?v=2"><body><header><a class="brand" href="index.html">Zoltan Kubat<span>.</span></a><nav><a href="index.html" aria-current="location">Writing</a><a href="about.html">About me</a><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">LinkedIn ↗</a></nav></header><style>
+article a{color:var(--mint);text-decoration:underline;text-underline-offset:4px}
+article a.back{text-decoration:none}
+table{border-collapse:collapse;width:100%;text-align:center;font-size:clamp(.68rem,2vw,.94rem)}
+th,td{padding:6px 0;border-bottom:1px solid var(--line)}
+td{color:#8194a9}td[aria-label="Completed"]{color:var(--mint)}
+th:nth-child(2),td:nth-child(2){background:#244256}
+.bar{display:grid;grid-template-columns:3em 1fr 3em;gap:12px;align-items:center;margin:10px 0;font-size:.9rem;font-variant-numeric:tabular-nums}
+.bar>div,.bar>div>div{height:12px;border-radius:8px;background:#293f56}
+.bar>div>div{background:var(--mint)}.bar:last-of-type>div>div{background:#efca95}
+article pre{font-size:clamp(.73rem,1.8vw,.86rem)}
+article pre code{white-space:pre}
+article h2{line-height:1.25}
+</style><main><article><a class="back" href="index.html">← All writing</a><small>AI &amp; recommendations</small><h1>How AI-powered recommendations work on streaming platforms</h1><p class="by">By Zoltan Kubat</p>
+<p>You finish a football documentary called <em>Derby</em>. The next row offers two more football titles and a cooking show. Did the recommendation system get confused?</p>
+<p>Maybe. But the cooking show could also be a deliberate choice. To see why, let’s build that row from six fictional viewing histories, then change a single product rule.</p>
+<figure><div class="flow"><div>Just watched <em>Derby</em></div><svg viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V20H98V39M200 20H302V39M93 33L98 39L103 33M297 33L302 39L307 33" fill="none" stroke="#83dcd5" stroke-width="1.5"/></svg><div>By similarity<em>Away · Cup · Final</em></div><div>With more variety<em>Away · Cup · Chef</em></div></div><figcaption>Same viewer, same scores. A limit of two titles per genre changes the third slot.</figcaption></figure>
+<p>Run the three Python examples in order in the same file or notebook. They use only the standard library. The titles, profiles and ranking rules are illustrative.</p>
+<h2>1. Find titles worth considering</h2>
+<p>A streaming service has a large catalogue and very little time to fill a screen. Candidate generation narrows the search. One approach is <b>item-based collaborative filtering</b>. It finds connections between titles from patterns in what people watch.</p>
+<p>Here, a dot means a profile finished a title. Read down the highlighted column to find the four profiles that finished <em>Derby</em>. Now read across those rows. Every other title with a dot becomes a candidate.</p>
+<figure><table aria-label="Completed titles by fictional profile"><thead><tr><th scope="col">ID</th><th scope="col">Derby</th><th scope="col">Away</th><th scope="col">Cup</th><th scope="col">Final</th><th scope="col">Chef</th><th scope="col">Orbit</th></tr></thead><tbody><tr><th scope="row">1</th><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td></tr><tr><th scope="row">2</th><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td><td aria-label="No completion">–</td><td aria-label="No completion">–</td></tr><tr><th scope="row">3</th><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td><td aria-label="No completion">–</td></tr><tr><th scope="row">4</th><td aria-label="Completed">●</td><td aria-label="No completion">–</td><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td></tr><tr><th scope="row">5</th><td aria-label="No completion">–</td><td aria-label="Completed">●</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td><td aria-label="Completed">●</td><td aria-label="No completion">–</td></tr><tr><th scope="row">6</th><td aria-label="No completion">–</td><td aria-label="No completion">–</td><td aria-label="No completion">–</td><td aria-label="No completion">–</td><td aria-label="Completed">●</td><td aria-label="Completed">●</td></tr></tbody></table><figcaption>Profiles 1 and 4 finished both Derby and Chef. Only profile 6 finished Orbit, so Orbit never reaches the scoring stage.</figcaption></figure>
+<details open><summary>Python 1 · Build the candidate pool</summary><pre tabindex="0"><code><b>from</b> collections <b>import</b> Counter
+
+<span># Each set is one profile's completed titles.</span>
+history = [
+    {<i>"Derby"</i>, <i>"Away"</i>, <i>"Cup"</i>, <i>"Chef"</i>},
+    {<i>"Derby"</i>, <i>"Away"</i>, <i>"Cup"</i>},
+    {<i>"Derby"</i>, <i>"Away"</i>, <i>"Final"</i>},
+    {<i>"Derby"</i>, <i>"Cup"</i>, <i>"Final"</i>, <i>"Chef"</i>},
+    {<i>"Away"</i>, <i>"Cup"</i>, <i>"Chef"</i>},
+    {<i>"Chef"</i>, <i>"Orbit"</i>},
+]
+seed = <i>"Derby"</i>
+pool = set().union(*(
+    row <b>for</b> row <b>in</b> history <b>if</b> seed <b>in</b> row
+)) - {seed}
+<b>print</b>(sorted(pool))</code></pre><div class="result">Output</div><pre><code>['Away', 'Chef', 'Cup', 'Final']</code></pre></details>
+<p>That last detail matters. No ranking model can promote a title it never receives. A new release with zero plays needs another route into the pool, such as a match on cast, language or subject.</p>
+<h2>2. Score the overlap</h2>
+<p>Popular titles show up in lots of histories. Counting shared viewers alone can make a blockbuster look like a good match for almost everything.</p>
+<p>Cosine similarity adjusts for audience size. For these yes-or-no histories, divide the number of shared viewers by the square root of the two audience sizes multiplied together.</p>
+<p>Take <em>Final</em> and <em>Chef</em>. Both share two viewers with <em>Derby</em>. But both of <em>Final</em>’s viewers finished <em>Derby</em>, compared with two of four for <em>Chef</em>. That gives <em>Final</em> a score of 2 ÷ √8, or about 0.707. <em>Chef</em> gets 2 ÷ √16, or 0.500.</p>
+<figure><div class="bar"><b>Away</b><div><div style="width:75%"></div></div><span>0.750</span></div><div class="bar"><b>Cup</b><div><div style="width:75%"></div></div><span>0.750</span></div><div class="bar"><b>Final</b><div><div style="width:70.7%"></div></div><span>0.707</span></div><div class="bar"><b>Chef</b><div><div style="width:50%"></div></div><span>0.500</span></div><figcaption>Similarity to Derby on a scale from 0 to 1. A score of 0.750 measures overlap. It doesn’t mean a viewer has a 75% chance of pressing play.</figcaption></figure>
+<details open><summary>Python 2 · Rank by cosine similarity</summary><pre tabindex="0"><code><b>from</b> math <b>import</b> sqrt
+
+views = Counter(t <b>for</b> row <b>in</b> history <b>for</b> t <b>in</b> row)
+
+<b>def</b> similarity(title):
+    both = sum(
+        seed <b>in</b> row <b>and</b> title <b>in</b> row
+        <b>for</b> row <b>in</b> history
+    )
+    <b>return</b> both / sqrt(views[seed] * views[title])
+
+ranked = sorted(
+    pool, key=<b>lambda</b> t: (-similarity(t), t)
+)
+<b>for</b> t <b>in</b> ranked:
+    <b>print</b>(t, round(similarity(t), 3))</code></pre><div class="result">Output</div><pre><code>Away 0.75
+Cup 0.75
+Final 0.707
+Chef 0.5</code></pre></details>
+<p>The alphabetical tie-break makes the output reproducible. With just six profiles, a single extra viewing can change the order. This is a useful baseline for understanding the mechanics, but it’s a thin basis for predicting taste.</p>
+<h2>Where does the AI come in?</h2>
+<p>The Python baseline counts overlaps. A neural recommender can learn a richer representation of each title and viewer, called an <b>embedding</b>. Think of it as a list of numbers whose values change during training.</p>
+<p>For example, a training task might hide the next title in a viewing sequence and ask the model to score it above sampled alternatives. When it gets the order wrong, training adjusts the numbers. Over many examples, sports documentaries and cooking competitions might end up close together because the same audiences enjoy high-pressure contests.</p>
+<p>At serving time, the system can retrieve titles near a viewer’s current embedding. A separate ranking model can then consider more context for that shorter list. <a href="https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/">YouTube’s published architecture</a> describes this split. <a href="https://help.netflix.com/en/node/100639">Netflix’s explanation</a> also highlights time of day and device as signals. The person watching a phone on a lunch break may want something different on a TV that evening.</p>
+<h2>3. Choose the row as a whole</h2>
+<p>The top three scores give us three football titles. That might be perfect in a dedicated football collection. For a broader “You might like” row, I’d test whether offering a different subject helps viewers choose.</p>
+<details open><summary>Python 3 · Compare two genre limits</summary><pre tabindex="0"><code>genre = {
+    <i>"Away"</i>: <i>"sport"</i>, <i>"Cup"</i>: <i>"sport"</i>,
+    <i>"Final"</i>: <i>"sport"</i>, <i>"Chef"</i>: <i>"food"</i>,
+}
+
+<b>def</b> make_row(limit):
+    chosen = []
+    counts = Counter()
+    <b>for</b> title <b>in</b> ranked:
+        group = genre[title]
+        <b>if</b> counts[group] &lt; limit:
+            chosen.append(title)
+            counts[group] += 1
+        <b>if</b> len(chosen) == 3:
+            <b>break</b>
+    <b>return</b> chosen
+
+<b>print</b>(make_row(3))
+<b>print</b>(make_row(2))</code></pre><div class="result">Output</div><pre><code>['Away', 'Cup', 'Final']
+['Away', 'Cup', 'Chef']</code></pre></details>
+<p>The second pass skips <em>Final</em> once the row has two sports titles. <em>Chef</em> takes the open spot. The rule changes the mix without changing anyone’s predicted preferences. With fewer eligible alternatives, this simple function would return a shorter row.</p>
+<h2>Did the third slot help?</h2>
+<p>I’d randomly assign eligible profiles to one version of the row and keep each profile in the same group across visits. For a first test, I’d measure the share of exposed sessions in which someone starts a title from the row within five minutes and watches at least ten minutes. I’d restrict that test to long-form titles so short episodes have a fair comparison elsewhere.</p>
+<p>I’d also check quick exits, time spent browsing and whether viewers come back. A surprising thumbnail can win a click and still waste an evening. The question is whether the extra choice helped someone find something they wanted to keep watching.</p>
+<p>There’s a catch in the next round of training. If <em>Final</em> disappears from the row, it loses opportunities to earn plays. Log which titles appeared and where, alongside the plays. Otherwise, the system can mistake a decision it made yesterday for a preference the viewer expressed today.</p>
+<p>For more on the three stages, see <a href="https://developers.google.com/machine-learning/recommendation/overview/types">Google’s recommendation systems overview</a>. For a related measurement problem, read <a href="search.html">What happens after a search succeeds?</a></p></article></main><footer><b>Zoltan Kubat</b><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">Connect on LinkedIn ↗</a></footer></body></html>
