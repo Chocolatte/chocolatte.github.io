@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What should a streaming app show on day one? | Zoltan Kubat</title><meta name="description" content="Build a first row for a new viewer who has picked two interests and watched nothing."><link rel="stylesheet" href="style.css?v=2"><body><header><a class="brand" href="index.html">Zoltan Kubat<span>.</span></a><nav><a href="index.html">Writing</a><a href="about.html">About me</a><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">LinkedIn ↗</a></nav></header><main><article><a class="back" href="index.html">← All writing</a><small>Recommendations</small><h1>What should a streaming app show on day one?</h1><p class="by">By Zoltan Kubat</p><p>A new viewer picks mysteries and travel during sign-up. The first three posters on the home screen are all detective dramas. The app has listened to half of the answer.</p>
+<figure><div class="flow"><div>Two choices, three slots</div><svg viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V20H98V39M200 20H302V39M93 33L98 39L103 33M297 33L302 39L307 33" fill="none" stroke="#83dcd5" stroke-width="1.5"/></svg><div>Popularity within interests<em>Harbour · Witness · Trace</em></div><div>One per interest first<em>Harbour · Atlas · Witness</em></div></div><figcaption>Atlas gets a chance because the viewer explicitly chose travel. No viewing history is needed.</figcaption></figure>
+<h2>Give each answer a chance</h2><p>I’d start with titles the viewer can actually play. Within that set, sort by recent popularity and take the best match for each selected interest. Fill any remaining slots from the same list, skipping titles already shown.</p><p>Here the numbers represent recent starts in a fictional catalogue. The order of the interests breaks ties for display purposes. The viewer has given us no evidence that the first choice matters more.</p>
+<details open><summary>Python 3 · Simulated example</summary><pre tabindex="0"><code>titles = [
+    ("Harbour", "mystery", 92),
+    ("Trace", "mystery", 80),
+    ("Atlas", "travel", 62),
+    ("Witness", "mystery", 87),
+]
+picks = ["mystery", "travel"]
+ranked = sorted(titles, key=lambda t: -t[2])
+eligible = [t for t in ranked if t[1] in picks]
+row = []
+for topic in picks:
+    for name, tag, _ in eligible:
+        if tag == topic and name not in row:
+            row.append(name)
+            break
+for name, _, _ in eligible:
+    if name not in row:
+        row.append(name)
+print(row[:3])</code></pre><div class="result">Output</div><pre><code>['Harbour', 'Atlas', 'Witness']</code></pre></details>
+<h2>When should the first row change?</h2><p>Suppose the viewer watches Atlas on Saturday. On Sunday, I’d keep a mystery in view. One family movie night is weak evidence about what someone wants for the rest of the month. A direct “show me less travel” is much clearer.</p><p>Test the two rows with new profiles that chose at least two interests. Track how many find a title they watch for ten minutes in their first visit, limiting the test to long-form content. Also check how often the second interest leads to a start. Otherwise the extra choice might be taking up space without helping anyone.</p><p><a class="back" href="recommendations.html">How AI-powered recommendations work →</a></p></article></main><footer><b>Zoltan Kubat</b><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">Connect on LinkedIn ↗</a></footer></body></html>
