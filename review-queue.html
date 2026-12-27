@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Which AI suggestions deserve a second look? | Zoltan Kubat</title><meta name="description" content="Choose a review threshold for an AI tagging tool and count the mistakes that still get through."><link rel="stylesheet" href="style.css?v=2"><body><header><a class="brand" href="index.html">Zoltan Kubat<span>.</span></a><nav><a href="index.html">Writing</a><a href="about.html">About me</a><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">LinkedIn ↗</a></nav></header><main><article><a class="back" href="index.html">← All writing</a><small>AI &amp; data quality</small><h1>Which AI suggestions deserve a second look?</h1><p class="by">By Zoltan Kubat</p><p>An AI tool suggests genre tags for incoming films. Editors have time to check three of every six suggestions. Should they simply review the three lowest scores?</p>
+<figure><div class="flow"><div>6 suggested tags at a 0.90 cutoff</div><svg viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V20H98V39M200 20H302V39M93 33L98 39L103 33M297 33L302 39L307 33" fill="none" stroke="#83dcd5" stroke-width="1.5"/></svg><div>3 auto-accepted<em>1 wrong tag</em></div><div>3 sent to editors<em>2 wrong tags caught</em></div></div><figcaption>The system saves three reviews, but one confident mistake still reaches the catalogue.</figcaption></figure>
+<h2>Replay yesterday’s decisions</h2><p>Take a sample that editors have already labelled and hide their decisions from the model. For each possible threshold, count the suggestions editors would need to review and the wrong tags the system would have accepted.</p><p>The scores below are fictional model outputs. A score of 0.90 is a sorting signal here. To interpret it as a probability, we would first need to check how often suggestions at that score actually prove correct.</p>
+<details open><summary>Python 3 · Simulated example</summary><pre tabindex="0"><code># Model score, editor agrees
+sample = [
+    (0.99, True), (0.96, True),
+    (0.92, False), (0.87, True),
+    (0.73, False), (0.62, False),
+]
+
+for cutoff in (0.80, 0.90, 0.95):
+    queue = [s for s, ok in sample if s &lt; cutoff]
+    errors = sum(
+        not ok for s, ok in sample if s &gt;= cutoff
+    )
+    print(f"{cutoff:.2f}", len(queue), errors)</code></pre><div class="result">Output</div><pre><code>0.80 2 1
+0.90 3 1
+0.95 4 0</code></pre></details>
+<h2>What does one extra review buy?</h2><p>Moving from 0.80 to 0.90 adds a review without catching another mistake. Moving to 0.95 catches the error at 0.92, but requires four reviews. That exceeds our capacity. Six examples cannot establish a safe production threshold. They do make the staffing decision visible.</p><p>I’d reserve some review time for a random sample of accepted tags. If editors see only low scores, the team loses its best way to discover confidently wrong predictions. I’d also separate low-impact genre labels from age ratings, where an error has different consequences and needs its own approval process.</p><p><a class="back" href="validation.html">When should a validation rule block a user? →</a></p></article></main><footer><b>Zoltan Kubat</b><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">Connect on LinkedIn ↗</a></footer></body></html>
