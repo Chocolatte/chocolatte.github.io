@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The average start time hides a long wait | Zoltan Kubat</title><meta name="description" content="See why a faster video player can still leave one in ten viewers staring at a spinner."><link rel="stylesheet" href="style.css?v=2"><body><header><a class="brand" href="index.html">Zoltan Kubat<span>.</span></a><nav><a href="index.html">Writing</a><a href="about.html">About me</a><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">LinkedIn ↗</a></nav></header><main><article><a class="back" href="index.html">← All writing</a><small>Streaming quality</small><h1>The average start time hides a long wait</h1><p class="by">By Zoltan Kubat</p><p>A player update shaves nearly a second off the average wait. Support still hears from viewers who miss the opening whistle. Both observations can be true.</p>
+<figure><div class="flow"><div>100 successful starts</div><svg viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V20H98V39M200 20H302V39M93 33L98 39L103 33M297 33L302 39L307 33" fill="none" stroke="#83dcd5" stroke-width="1.5"/></svg><div>90 viewers<em>1 second each</em></div><div>10 viewers<em>12 seconds each</em></div></div><figcaption>The average is 2.1 seconds. Ten viewers wait long enough to wonder whether the remote worked.</figcaption></figure>
+<h2>Look at the slow end</h2><p>Measure from the play request to the first displayed frame. In this example the old player takes three seconds for everyone. The new player serves most people much faster, but a smaller group waits four times as long as before.</p><p>The nearest-rank 95th percentile is the value at position 95 in a sorted list of 100 observations. I’d pair it with a count above a threshold the team can act on.</p>
+<details open><summary>Python 3 · Simulated example</summary><pre tabindex="0"><code>from math import ceil
+from statistics import mean
+
+def report(times):
+    ordered = sorted(times)
+    rank = ceil(0.95 * len(ordered))
+    slow = sum(t &gt; 5 for t in times)
+    print(mean(times), ordered[rank-1], slow)
+
+report([3] * 100)
+report([1] * 90 + [12] * 10)</code></pre><div class="result">Output</div><pre><code>3 3 0
+2.1 12 10</code></pre></details>
+<h2>Count the people who never see a frame</h2><p>The three columns are mean seconds, 95th-percentile seconds and starts over five seconds. All three assume playback eventually began. A viewer who gives up while the spinner is visible can disappear from every column.</p><p>I’d give each play request an ID and record its outcome as first frame, error, cancellation or timeout. Then I’d compare failures and slow starts by device family and player version. If all ten slow starts came from one TV model, testing that device would be my next step before expanding the rollout.</p><p><a class="back" href="search.html">Follow a search through to playback →</a></p></article></main><footer><b>Zoltan Kubat</b><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">Connect on LinkedIn ↗</a></footer></body></html>
