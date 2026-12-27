@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What did the viewer mean by “derbi”? | Zoltan Kubat</title><meta name="description" content="Use the next query to investigate empty search results without silently rewriting someone’s request."><link rel="stylesheet" href="style.css?v=2"><body><header><a class="brand" href="index.html">Zoltan Kubat<span>.</span></a><nav><a href="index.html">Writing</a><a href="about.html">About me</a><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">LinkedIn ↗</a></nav></header><main><article><a class="back" href="index.html">← All writing</a><small>Search</small><h1>What did the viewer mean by “derbi”?</h1><p class="by">By Zoltan Kubat</p><p>Someone types “derbi” with a TV remote, gets no results, then searches for “derby” and starts a match. A spelling correction looks obvious. But in another language, “derbi” may already be the word the viewer intended.</p>
+<figure><div class="flow"><div>4 empty searches for “derbi”</div><svg viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V20H98V39M200 20H302V39M93 33L98 39L103 33M297 33L302 39L307 33" fill="none" stroke="#83dcd5" stroke-width="1.5"/></svg><div>2 led to “derby”<em>Playback followed</em></div><div>2 other outcomes<em>One exit · one failed retry</em></div></div><figcaption>Two successful retries suggest a possible alternative. Half of the original sessions still give us no evidence for that alternative.</figcaption></figure>
+<h2>Keep the original denominator</h2><p>I’d start with empty searches, then look for the next query in the same session within a short window. Count a candidate only if playback follows. Keep the sessions with no retry in the denominator so that a handful of persistent viewers don’t speak for everyone.</p><p>The fictional rows below contain the original query, the next query and whether that retry led to playback. The last row belongs to a different search and should stay out of the calculation.</p>
+<details open><summary>Python 3 · Simulated example</summary><pre tabindex="0"><code>from collections import Counter
+
+events = [
+    ("derbi", "derby", True),
+    ("derbi", None, False),
+    ("derbi", "derby", True),
+    ("derbi", "football", False),
+    ("cup", "final", True),
+]
+rows = [r for r in events if r[0] == "derbi"]
+hits = Counter(q for _, q, ok in rows if q and ok)
+for query, n in hits.most_common():
+    print(query, f"{n/len(rows):.0%}")</code></pre><div class="result">Output</div><pre><code>derby 50%</code></pre></details>
+<h2>Offer a route back</h2><p>Before changing search, I’d check whether the match was available in that market and whether its local title was indexed. A missing translation belongs in the catalogue. A broadcast outside its rights window needs an availability explanation. Neither problem is fixed by a spelling rule.</p><p>If the evidence still supports a suggestion, I’d show “Try derby” beside the original query. Compare time to playback, exits and immediate reversals by language. Four sessions are enough to illustrate the calculation and far too few to justify an automatic rewrite.</p><p><a class="back" href="search.html">What happens after a search succeeds? →</a></p></article></main><footer><b>Zoltan Kubat</b><a href="https://www.linkedin.com/in/zoltan-kubat-478461104/">Connect on LinkedIn ↗</a></footer></body></html>
